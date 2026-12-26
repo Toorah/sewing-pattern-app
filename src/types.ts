@@ -1,5 +1,5 @@
 // Changed from upstream Atelier 3D: handleType in PatternPoint; seamLines in GarmentMeshData; mirrorId and mirrorTurn in PatternPanel; rotationX, rotationZ, moved, turn and shift in PanelPlacement; SheetReference with joined pages;
-// sewing marks (Dart, Pleat, EdgeMarks) and grain; InnerLine; closures (ButtonMark, zip and open in Seam, buttons and closureLines in GarmentMeshData); pressure; countA and countB in Seam; unrolled in PatternPanel; flat in PanelPlacement; wrap in PanelPlacement; layer groups, hidden, off and locked pieces.
+// sewing marks (Dart, Pleat, EdgeMarks with stay tape) and grain; InnerLine; closures (ButtonMark, zip and open in Seam, buttons and closureLines in GarmentMeshData); pressure; countA and countB in Seam; unrolled in PatternPanel; flat in PanelPlacement; wrap in PanelPlacement; layer groups, hidden, off and locked pieces.
 // Shared domain contracts for Atelier 3D (OSS CLO 3D alternative powered by NeDO WebGPU)
 
 export interface Vec2 {
@@ -50,6 +50,8 @@ export interface EdgeMarks {
   notches?: number[];
   darts?: Dart[];
   pleats?: Pleat[];
+  /** Stay tape or a waistband keeps the edge from stretching. */
+  taped?: true;
 }
 
 /** A vertex on a 2D pattern outline, with optional cubic Bezier control handles relative to (x, y). */

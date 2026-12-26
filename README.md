@@ -25,6 +25,7 @@ Klothdraft is free and open source. There is nothing to install and no account. 
 - Rotate and scale pieces, also by typing the length an edge should have
 - Mirrored pieces that stay linked, and optional snapping
 - Seam allowance, darts, knife pleats, notches and grainlines, each switched on when needed
+- Stay tape on edges that should not stretch, such as a waist
 - Lines inside a piece, to sew a pocket to, cut out as a hole, open as a slit or sew as a waist dart
 
 **Tracing an existing pattern**

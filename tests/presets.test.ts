@@ -1,5 +1,6 @@
 import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { DEFAULT_FABRICS } from '../src/fabric/presets';
 import { fastenings } from '../src/pattern/closures';
 import { allPoints } from '../src/pattern/innerLines';
 import { sewnLength } from '../src/pattern/marks';
@@ -31,6 +32,16 @@ describe('presets of the library', () => {
     for (const { id, create } of PRESETS) {
       const { panels } = create();
       expect(fastenings(panels).length, id).toBe(panels.flatMap((p) => p.buttons ?? []).filter((b) => b.kind === 'button' || b.hole).length);
+    }
+  });
+
+  it('have garments worn over each other as groups, whose pieces do not share an id', () => {
+    for (const { id, create } of PRESETS) {
+      const { panels, seams, groups = [] } = create();
+      expect(new Set(panels.map((p) => p.id)).size, id).toBe(panels.length);
+      expect(new Set(seams.map((s) => s.id)).size, id).toBe(seams.length);
+      expect([...new Set(panels.flatMap((p) => p.group ?? []))], id).toEqual(groups.map((g) => g.id));
+      if (groups.length > 0) expect(panels.every((p) => p.group && DEFAULT_FABRICS.some((f) => f.id === p.fabricId)), id).toBe(true);
     }
   });
 });

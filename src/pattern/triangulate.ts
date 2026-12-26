@@ -1,6 +1,6 @@
 // Changed from upstream Atelier 3D: emits coloured seam lines and connectors; tilted placements;
 // darts are cut out and sewn shut; pleats start folded and are held at their edge; the mesh follows inner lines, leaves out holes and comes apart at slits; the print follows the grainline; stacked start layers; buttons, zippers, knots and pins; a piece sewn to itself starts rolled up, unless that is turned off; seams of several edges; halves of a cut piece start where it was; the curve can be turned off;
-// which way is out of a closed shape; how far layers moved the pieces.
+// edges with stay tape; which way is out of a closed shape; how far layers moved the pieces.
 // Pattern outline sampling, constrained Delaunay triangulation and garment
 // mesh assembly for the Atelier 3D solver.
 //
@@ -81,6 +81,12 @@ const DRAWN = { button: 0, across: 1, along: 2, slider: 3, sewnOn: 4, pin: 5, kn
 const SLIDER_SIZE = 0.8; // cm
 const ZIP_COLOR = 0x8c969696; // grey, a little over half as wide as a seam line
 const BUTTON_LINE_COLOR = 0x66000000; // so thin that seam_line_vs dashes it
+
+/**
+ * Stay tape: how far from its edge it reaches (cm), and how hard it is to stretch (N/m). The fabrics are at 4 to 22, much
+ * stretchier than real ones. At 550 the solver no longer converges on a fine mesh, and the cloth flies apart.
+ */
+const TAPE = { width: 4, stiffness: 150 };
 
 const FALLBACK_FABRIC: FabricPreset = {
   id: '__default-fabric',
@@ -1151,6 +1157,10 @@ export function buildGarmentMesh(
       if (pinned.has(own)) pinned.add(copy);
     }
     const firstFace = faceValues.length;
+    const taped = sampled.edgeRanges.flatMap((range) => {
+      const along = panel.points[range.edgeIdx]?.edge?.taped ? edgePoints(range, boundaryCount) : [];
+      return along.slice(1).map((local, k): [Vec2, Vec2] => [localPoints[along[k]!]!, localPoints[local]!]);
+    });
 
     for (const raw of triangles) {
       let ia = raw.a;
@@ -1193,10 +1203,14 @@ export function buildGarmentMesh(
       facePanelValues.push(panelIndex);
       faceDmValues.push(inv00, inv10, inv01, inv11);
       faceAreaValues.push(area);
-      faceMuValues.push(fabric.triKe);
-      const bulk = fabric.triKa + fabric.triKe;
+      const middle: Vec2 = { x: (qa.x + qb.x + qc.x) / 3, y: (qa.y + qb.y + qc.y) / 3 };
+      const isTaped = taped.some(([a, b]) => distanceToSegment(middle, a, b) < TAPE.width);
+      const tape = isTaped ? Math.max(1, TAPE.stiffness / fabric.triKe) : 1;
+      const mu = fabric.triKe * tape;
+      const bulk = fabric.triKa * tape + mu;
+      faceMuValues.push(mu);
       faceBulkValues.push(bulk);
-      faceSlopeValues.push((bulk * (1e-10 - 1) - fabric.triKe) / 2e-10);
+      faceSlopeValues.push((bulk * (1e-10 - 1) - mu) / 2e-10);
     }
 
     placedPieces.push({

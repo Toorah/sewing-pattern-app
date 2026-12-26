@@ -142,11 +142,13 @@ function normalizePanelFabrics(panels: PatternPanel[], fabrics: FabricPreset[]):
 }
 
 function createPresetProject(preset: Preset | null, fabrics: FabricPreset[]): GarmentProject {
-  const { panels, seams } = preset?.create() ?? { panels: [], seams: [] };
-  for (const p of panels) p.fabricId = FALLBACK_FABRIC_ID;
+  const { panels, seams, groups }: ReturnType<Preset['create']> = preset?.create() ?? { panels: [], seams: [] };
+  if (groups) normalizePanelFabrics(panels, fabrics);
+  else for (const p of panels) p.fabricId = FALLBACK_FABRIC_ID;
   return {
     name: preset?.name ?? 'Untitled Pattern',
     panels,
+    ...(groups && { groups }),
     seams,
     fabrics,
     selectedPanelId: panels[0]?.id ?? null,

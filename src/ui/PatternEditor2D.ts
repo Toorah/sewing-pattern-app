@@ -106,8 +106,8 @@ export interface EditorContext {
   editPoints: boolean;
   /** `inner` if it is on a line inside the piece, `end` if it is an open end of one. */
   point: { type: PointType; canDelete: boolean; inner: boolean; end: boolean } | null;
-  /** `inner` if it is a line inside the piece; `sewn` is the length once the darts and pleats are closed; `canMatch` if it has notches and is sewn to another edge; `canTie` if there is room for a tie where it was chosen. */
-  edge: { inner: boolean; curved: boolean; length: string; level: boolean; sewn: string | null; canMatch: boolean; canTie: boolean } | null;
+  /** `inner` if it is a line inside the piece; `sewn` is the length once the darts and pleats are closed; `canMatch` if it has notches and is sewn to another edge; `canTie` if there is room for a tie where it was chosen; `taped` if it has stay tape. */
+  edge: { inner: boolean; curved: boolean; length: string; level: boolean; sewn: string | null; canMatch: boolean; canTie: boolean; taped: boolean } | null;
   /** The picked edge is on this closed line. `blocked` if it should be cut out but is not clear of an edge or hole. */
   shape: { cut: InnerLine['cut'] | null; canSew: boolean; blocked: boolean; width: string; length: string } | null;
   /** The picked edge is on this open line, and why that cannot cut the piece in two, if it cannot. */
@@ -1280,6 +1280,17 @@ export class PatternEditor2D {
     this.requestRender();
   }
 
+  /** Put stay tape on the selected edge, or take it off. */
+  public toggleTape(): void {
+    const panel = this.getSelectedPanel();
+    const edge = this.pickedEdge()?.edgeIndex;
+    if (!panel || edge === undefined) return;
+    const { taped, ...marks } = panel.points[edge]!.edge ?? {};
+    this.setMarks(panel, edge, taped ? marks : { ...marks, taped: true }, 0.5);
+    this.emitChange(true);
+    this.requestRender();
+  }
+
   /** Seam allowance of the selected edge, or of every edge of the chosen pieces. */
   public editAllowance(): void {
     const panel = this.getSelectedPanel();
@@ -1782,6 +1793,7 @@ export class PatternEditor2D {
               sewn: marks?.darts?.length || marks?.pleats?.length
                 ? sewnLength(panel.points, edge.edgeIndex).toFixed(1)
                 : null,
+              taped: !!marks?.taped,
               canMatch: !!marks?.notches?.length && !!sewnTo && sewnTo.edges[0]! < sewnTo.panel.points.length,
             }
           : null,

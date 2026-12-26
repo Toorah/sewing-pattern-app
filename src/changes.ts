@@ -4,6 +4,8 @@ export const CHANGES: ReadonlyArray<{ date: string; items: readonly string[] }> 
   {
     date: '2026-12-26',
     items: [
+      'Stay tape: choose an edge and press Stay tape to keep it from stretching, as tape or a waistband would. The trousers under New project have it at the waist, so they stay up when you wiggle them.',
+      'New project has Shirt over Trousers, two garments worn over each other. Each one is a group in the Layers tab, so it can be moved, hidden or turned off as a whole.',
       'The mannequin has three more measurements: neck, upper arm and thigh. While they are empty, the body looks as before.',
       'Slits: choose an inner line and turn on Slit to let the fabric come apart along it. A line inside a piece makes an opening, and one that starts at an edge makes a vent.',
       'Wind, under Extras in the Garment menu, blows on the garment while it simulates, with random gusts. Its controls in the corner of the 3D view set the strength and the side it comes from, and arrows on the ground show which way it blows. Light fabrics move more than heavy ones. Wiggle is now under Extras too.',

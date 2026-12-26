@@ -88,6 +88,7 @@ function parseEdgeMarks(value: unknown): EdgeMarks | undefined {
   const marks: EdgeMarks = {};
   const allowance = asFiniteNumber(value.allowance);
   if (allowance !== null && allowance >= 0) marks.allowance = allowance;
+  if (value.taped === true) marks.taped = true;
   if (Array.isArray(value.notches)) marks.notches = value.notches.filter(isFraction);
   if (Array.isArray(value.darts)) {
     marks.darts = value.darts.flatMap((dart): Dart[] => {
