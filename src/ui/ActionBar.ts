@@ -497,6 +497,10 @@ export class ActionBar {
           title: 'Turn the grainline of this piece parallel to this edge',
         });
       }
+      this.button('Stay tape', () => editor.toggleTape(), {
+        pressed: edge.taped,
+        title: 'Keep this edge from stretching, as tape or a waistband would. Trousers and skirts stay up better with it at the waist',
+      });
       this.button('Scale to length', () => editor.editScaleToEdge(), {
         asks: true,
         title: 'Enter the length of this edge and scale the whole piece to match',

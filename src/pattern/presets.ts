@@ -498,11 +498,11 @@ function putOnStandardLegs(panels: PatternPanel[], seams: Seam[]): void {
   }
 }
 
-/** Trousers for a waist of 68 cm and hips of 96 cm, with a front and a back piece for each leg. The waist is 66 cm, as cloth stretches and slides down. The right leg mirrors the left one. */
+/** Trousers for a waist of 68 cm and hips of 96 cm, with a front and a back piece for each leg. The waist is 66 cm and has stay tape, or it would stretch over the hips when the trousers are shaken. The right leg mirrors the left one. */
 export function createTrousers(): { panels: PatternPanel[]; seams: Seam[] } {
   const waist = (x: number, y: number, dartLength: number, inHandle: Vec2): PatternPoint => ({
     ...pt(x, y, undefined, inHandle),
-    edge: { darts: [{ at: 0.5, width: 4, tip: v(0, -dartLength) }] },
+    edge: { darts: [{ at: 0.5, width: 4, tip: v(0, -dartLength) }], taped: true },
   });
   // Edges of the left front: 0 hem, 1 and 2 outside of the leg, 3 waist, 4 crotch curve, 5 inside of the leg.
   const front = [
@@ -633,12 +633,12 @@ const boxPleats = (kind: 'box' | 'inverted'): Pleat[] => [{ at: 0.5, depth: 2, c
 export function createOnePieceTrousers(): { panels: PatternPanel[]; seams: Seam[] } {
   // The front lies to the left of the middle and the back to the right. Edges: 0 hem, 1 inside of the leg at the back,
   // 2 and 3 crotch curve at the back, 4 waist, 5 and 6 crotch curve in front, 7 inside of the leg in front.
-  const left = [
+  const left: PatternPoint[] = [
     pt(-20, -70),
     pt(20, -70),
     pt(33, 0, v(-6, 0.5)),
     pt(24, 9, undefined, v(0, -7)),
-    pt(20, 28),
+    { ...pt(20, 28), edge: { taped: true } },
     pt(-20, 26),
     pt(-24, 8, v(0, -6)),
     pt(-29, 0.5, undefined, v(3, 0.5)),

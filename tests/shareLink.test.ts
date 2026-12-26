@@ -15,7 +15,7 @@ function dress(): GarmentProject {
   front.mirrorId = back.id;
   back.mirrorId = front.id;
   front.points[0]!.x = -19.123456;
-  front.points[0]!.edge = { allowance: 1.5, notches: [0.25], darts: [{ at: 0.5, width: 2, tip: { x: 0, y: 9 } }] };
+  front.points[0]!.edge = { allowance: 1.5, taped: true, notches: [0.25], darts: [{ at: 0.5, width: 2, tip: { x: 0, y: 9 } }] };
   front.buttons = [{ id: 'button-1', kind: 'button', at: { x: 0, y: 5 }, size: 1.5, hole: 'hole-1' }];
   back.buttons = [{ id: 'hole-1', kind: 'hole', at: { x: 0, y: 5 }, size: 1.7 }];
   front.placement.position.x = 0.12345;
